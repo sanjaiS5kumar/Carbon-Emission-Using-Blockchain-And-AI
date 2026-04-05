@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Records - Blue Carbon Registry</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .records-container {
+            padding: 2rem 0;
+        }
+
+        .record-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #1e88e5;
+            transition: all 0.3s ease;
+        }
+
+        .record-card:hover {
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            transform: translateX(5px);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .company-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1e88e5;
+        }
+
+        .timestamp {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .record-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            padding: 0.75rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #263238;
+        }
+
+        .tx-hash-container {
+            background: #263238;
+            color: #00ff88;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .filter-controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filter-controls input,
+        .filter-controls select {
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-right: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .no-records {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .refresh-btn {
+            background: #26a69a;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .refresh-btn:hover {
+            background: #229488;
+        }
+
+        .verified-badge {
+            display: inline-block;
+            background: #66bb6a;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-water"></i>
+                <h1>Blue Carbon Registry</h1>
+            </div>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/#predict">Predict</a>
+                <a href="/#blockchain">Blockchain</a>
+                <a href="/blockchain-records" class="active">Records</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="animate-fade-in"><i class="fas fa-cubes"></i> Blockchain Records</h1>
+                <p class="animate-fade-in-delay">View all registered carbon emission records on the blockchain</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container records-container">
+
+        <!-- Statistics -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-box">
+                <div class="stat-value" id="totalRecords">0</div>
+                <div class="stat-label">Total Records</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="totalEmissions">0</div>
+                <div class="stat-label">Total Emissions (kg CO₂)</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="totalCredits">0</div>
+                <div class="stat-label">Total Credits</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="uniqueCompanies">0</div>
+                <div class="stat-label">Companies</div>
+            </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="filter-controls">
+            <input type="text" id="searchInput" placeholder="🔍 Search by company name..." style="width: 300px;">
+            <select id="sortSelect">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="highest">Highest Emission</option>
+                <option value="lowest">Lowest Emission</option>
+            </select>
+            <button class="refresh-btn" onclick="loadRecords()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+
+        <!-- Records List -->
+        <div id="recordsList"></div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Blue Carbon Registry MRV System</p>
+            <p>Powered by AI & Blockchain Technology 🌊🌱</p>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let allRecords = [];
+
+        // Load records on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRecords();
+            setupEventListeners();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', filterRecords);
+            document.getElementById('sortSelect').addEventListener('change', sortRecords);
+        }
+
+        // Load records from API
+        async function loadRecords() {
+            try {
+                const response = await fetch('/api/blockchain-records');
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    allRecords = result.records;
+                    updateStatistics();
+                    displayRecords(allRecords);
+                    showToast('Records loaded successfully', 'success');
+                } else {
+                    showToast('Failed to load records', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading records:', error);
+                document.getElementById('recordsList').innerHTML = `
+                    <div class="no-records">
+                        <i class="fas fa-exclamation-circle" style="font-size: 3rem; color: #ef5350; margin-bottom: 1rem;"></i>
+                        <h3>No Records Found</h3>
+                        <p>No blockchain records have been created yet.</p>
+                        <p>Register your first emission using the <a href="/#blockchain">Blockchain Registry</a>.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const totalRecords = allRecords.length;
+            const totalEmissions = allRecords.reduce((sum, record) => sum + (record.emission_amount || 0), 0);
+            const totalCredits = allRecords.reduce((sum, record) => sum + (record.credit_amount || 0), 0);
+            const uniqueCompanies = new Set(allRecords.map(r => r.company_name)).size;
+
+            document.getElementById('totalRecords').textContent = totalRecords;
+            document.getElementById('totalEmissions').textContent = totalEmissions.toLocaleString();
+            document.getElementById('totalCredits').textContent = totalCredits.toFixed(2);
+            document.getElementById('uniqueCompanies').textContent = uniqueCompanies;
+        }
+
+        // Display records
+        function displayRecords(records) {
+            const container = document.getElementById('recordsList');
+
+            if (records.length === 0) {
+                container.innerHTML = `
+                    <div class="no-records">
+                        <i class="fas fa-search" style="font-size: 3rem; color: #999; margin-bottom: 1rem;"></i>
+                        <h3>No Matching Records</h3>
+                        <p>Try adjusting your search or filter criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = records.map((record, index) => `
+                <div class="record-card">
+                    <div class="record-header">
+                        <div>
+                            <div class="company-name">
+                                <i class="fas fa-building"></i> ${record.company_name}
+                            </div>
+                            <div class="timestamp">
+                                <i class="far fa-clock"></i> ${formatDate(record.timestamp)}
+                            </div>
+                        </div>
+                        <span class="verified-badge">
+                            <i class="fas fa-check-circle"></i> Verified
+                        </span>
+                    </div>
+
+                    <div class="record-details">
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-smog"></i> Carbon Emission
+                            </div>
+                            <div class="detail-value">${record.emission_amount.toLocaleString()} kg CO₂</div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-coins"></i> Carbon Credits
+                            </div>
+                            <div class="detail-value">${record.credit_amount} credits</div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-hashtag"></i> Record #
+                            </div>
+                            <div class="detail-value">${allRecords.length - index}</div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-check-double"></i> Type
+                            </div>
+                            <div class="detail-value">Emission Registration</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1rem;">
+                        <div class="detail-label" style="margin-bottom: 0.5rem;">
+                            <i class="fas fa-fingerprint"></i> Transaction Hash (Blockchain Proof)
+                        </div>
+                        <div class="tx-hash-container">
+                            <button class="copy-btn" onclick="copyToClipboard('${record.tx_hash}')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            ${record.tx_hash}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Format date
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // Filter records
+        function filterRecords() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allRecords.filter(record =>
+                record.company_name.toLowerCase().includes(searchTerm)
+            );
+            displayRecords(filtered);
+        }
+
+        // Sort records
+        function sortRecords() {
+            const sortBy = document.getElementById('sortSelect').value;
+            let sorted = [...allRecords];
+
+            switch(sortBy) {
+                case 'newest':
+                    sorted.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                    break;
+                case 'oldest':
+                    sorted.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    break;
+                case 'highest':
+                    sorted.sort((a, b) => b.emission_amount - a.emission_amount);
+                    break;
+                case 'lowest':
+                    sorted.sort((a, b) => a.emission_amount - b.emission_amount);
+                    break;
+            }
+
+            displayRecords(sorted);
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Transaction hash copied to clipboard!', 'success');
+            }).catch(err => {
+                showToast('Failed to copy', 'error');
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+

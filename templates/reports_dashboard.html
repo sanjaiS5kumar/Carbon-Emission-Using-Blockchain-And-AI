@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics Dashboard - Blue Carbon Registry</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #1a237e;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-tab {
+            background: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #1a237e;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            background: #f0f0f0;
+        }
+
+        .nav-tab.active {
+            background: #1a237e;
+            color: white;
+        }
+
+        .search-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .search-section input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            width: 300px;
+            margin-right: 10px;
+        }
+
+        .search-section button {
+            padding: 12px 24px;
+            background: #1a237e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .search-section button:hover {
+            background: #0d47a1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a237e;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .trend {
+            font-size: 14px;
+            color: #4caf50;
+        }
+
+        .stat-card .trend.down {
+            color: #f44336;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .chart-container h2 {
+            color: #1a237e;
+            margin-bottom: 20px;
+        }
+
+        .report-history {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .report-item {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 16px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-item:last-child {
+            border-bottom: none;
+        }
+
+        .report-info h4 {
+            color: #1a237e;
+            margin-bottom: 5px;
+        }
+
+        .report-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .report-actions button {
+            padding: 8px 16px;
+            margin-left: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-view {
+            background: #2196f3;
+            color: white;
+        }
+
+        .btn-download {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-compare {
+            background: #ff9800;
+            color: white;
+        }
+
+        .export-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .export-section button {
+            padding: 12px 24px;
+            margin: 0 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .btn-export-csv {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-export-pdf {
+            background: #f44336;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> Reports & Analytics Dashboard</h1>
+            <p>Track emission trends, compare performance, and export reports</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <a href="/" class="nav-tab"><i class="fas fa-home"></i> Home</a>
+            <a href="/blockchain-records" class="nav-tab"><i class="fas fa-cubes"></i> Blockchain</a>
+            <a href="/mrv-dashboard" class="nav-tab"><i class="fas fa-tasks"></i> MRV Workflow</a>
+            <a href="/reports-dashboard" class="nav-tab active"><i class="fas fa-chart-bar"></i> Reports</a>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <input type="text" id="companySearch" placeholder="Enter company name..." />
+            <button onclick="loadCompanyReports()"><i class="fas fa-search"></i> Load Reports</button>
+            <button onclick="clearData()" style="background: #f44336;"><i class="fas fa-times"></i> Clear</button>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid" id="statsGrid" style="display: none;">
+            <div class="stat-card">
+                <h3>Total Reports</h3>
+                <div class="value" id="totalReports">0</div>
+                <div class="trend"><i class="fas fa-file-alt"></i> All time</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Emission</h3>
+                <div class="value" id="avgEmission">0</div>
+                <div class="trend" id="emissionTrend">0% change</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Credits</h3>
+                <div class="value" id="totalCredits">0</div>
+                <div class="trend"><i class="fas fa-coins"></i> Accumulated</div>
+            </div>
+            <div class="stat-card">
+                <h3>Current Trend</h3>
+                <div class="value" id="currentTrend">-</div>
+                <div class="trend" id="trendIndicator">-</div>
+            </div>
+        </div>
+
+        <!-- Chart Container -->
+        <div class="chart-container" id="chartContainer" style="display: none;">
+            <h2><i class="fas fa-chart-area"></i> Emission Trends (Last 6 Months)</h2>
+            <canvas id="emissionChart"></canvas>
+        </div>
+
+        <!-- Export Section -->
+        <div class="export-section" id="exportSection" style="display: none;">
+            <h3 style="margin-bottom: 15px;">Export Reports</h3>
+            <button class="btn-export-csv" onclick="exportCSV()">
+                <i class="fas fa-file-csv"></i> Export as CSV
+            </button>
+            <button class="btn-export-pdf" onclick="exportPDF()">
+                <i class="fas fa-file-pdf"></i> Export Comparison PDF
+            </button>
+        </div>
+
+        <!-- Report History -->
+        <div class="report-history" id="reportHistory" style="display: none;">
+            <h2><i class="fas fa-history"></i> Report History</h2>
+            <div id="reportList"></div>
+        </div>
+
+        <!-- Loading/No Data -->
+        <div class="loading" id="loadingMessage">
+            <i class="fas fa-search"></i>
+            <p>Enter a company name to view reports and analytics</p>
+        </div>
+    </div>
+
+    <script>
+        let currentCompany = '';
+        let comparisonData = null;
+        let emissionChart = null;
+
+        async function loadCompanyReports() {
+            const company = document.getElementById('companySearch').value.trim();
+
+            if (!company) {
+                alert('Please enter a company name');
+                return;
+            }
+
+            currentCompany = company;
+            showLoading(true);
+
+            try {
+                // Load report history
+                const historyResponse = await fetch(`/api/reports/history?company_name=${encodeURIComponent(company)}&limit=20`);
+                const historyData = await historyResponse.json();
+
+                // Load comparison data
+                const comparisonResponse = await fetch(`/api/reports/comparison?company_name=${encodeURIComponent(company)}&months=6`);
+                comparisonData = await comparisonResponse.json();
+
+                // Load trends
+                const trendsResponse = await fetch(`/api/reports/trends?company_name=${encodeURIComponent(company)}`);
+                const trendsData = await trendsResponse.json();
+
+                showLoading(false);
+
+                if (historyData.status === 'success' && historyData.reports.length > 0) {
+                    displayStatistics(comparisonData.comparison, trendsData.trends);
+                    displayChart(comparisonData.comparison);
+                    displayReportHistory(historyData.reports);
+                    showSections(true);
+                } else {
+                    showNoData();
+                }
+
+            } catch (error) {
+                console.error('Error loading reports:', error);
+                alert('Failed to load reports. Please try again.');
+                showLoading(false);
+            }
+        }
+
+        function displayStatistics(comparison, trends) {
+            if (!comparison || !comparison.statistics) return;
+
+            const stats = comparison.statistics;
+
+            document.getElementById('totalReports').textContent = comparison.months.length;
+            document.getElementById('avgEmission').textContent = Math.round(stats.avg_emission) + ' kg';
+            document.getElementById('totalCredits').textContent = stats.total_credits.toFixed(2);
+
+            // Trend
+            let trendText = 'Stable';
+            let trendClass = '';
+            if (trends && trends.emission_trends) {
+                trendText = trends.emission_trends.trend;
+                document.getElementById('currentTrend').textContent = trendText.toUpperCase();
+
+                if (trendText === 'decreasing') {
+                    document.getElementById('trendIndicator').innerHTML = '<i class="fas fa-arrow-down"></i> Improving';
+                    document.getElementById('trendIndicator').className = 'trend';
+                } else if (trendText === 'increasing') {
+                    document.getElementById('trendIndicator').innerHTML = '<i class="fas fa-arrow-up"></i> Worsening';
+                    document.getElementById('trendIndicator').className = 'trend down';
+                } else {
+                    document.getElementById('trendIndicator').innerHTML = '<i class="fas fa-minus"></i> Stable';
+                    document.getElementById('trendIndicator').className = 'trend';
+                }
+            }
+
+            // Emission trend
+            if (comparison.changes) {
+                const change = comparison.changes.emission_percentage;
+                const changeText = `${change > 0 ? '+' : ''}${change.toFixed(1)}%`;
+                document.getElementById('emissionTrend').textContent = changeText;
+                document.getElementById('emissionTrend').className = change > 0 ? 'trend down' : 'trend';
+            }
+        }
+
+        function displayChart(comparison) {
+            if (!comparison || !comparison.months) return;
+
+            const ctx = document.getElementById('emissionChart').getContext('2d');
+
+            // Destroy existing chart if any
+            if (emissionChart) {
+                emissionChart.destroy();
+            }
+
+            emissionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: comparison.months,
+                    datasets: [{
+                        label: 'Carbon Emissions (kg CO₂)',
+                        data: comparison.emissions,
+                        borderColor: '#f44336',
+                        backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Carbon Credits',
+                        data: comparison.credits,
+                        borderColor: '#4caf50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(2);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Emissions (kg CO₂)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Credits'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        },
+                    }
+                }
+            });
+        }
+
+        function displayReportHistory(reports) {
+            const listContainer = document.getElementById('reportList');
+            listContainer.innerHTML = '';
+
+            reports.forEach(report => {
+                const item = document.createElement('div');
+                item.className = 'report-item';
+                item.innerHTML = `
+                    <div class="report-info">
+                        <h4>${report.month} - ${report.emission_amount.toFixed(2)} kg CO₂</h4>
+                        <p>Credits: ${report.carbon_credits.toFixed(2)} | Risk: ${report.risk_assessment} | Trend: ${report.trend}</p>
+                    </div>
+                    <div class="report-actions">
+                        <button class="btn-view" onclick="viewReport('${report.report_id}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        ${report.pdf_path ? `
+                        <button class="btn-download" onclick="downloadReport('${report.pdf_path}')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                        ` : ''}
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        async function exportCSV() {
+            if (!currentCompany) {
+                alert('Please load company reports first');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/reports/export/csv?company_name=${encodeURIComponent(currentCompany)}`);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${currentCompany}_reports.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                console.error('Error exporting CSV:', error);
+                alert('Failed to export CSV');
+            }
+        }
+
+        async function exportPDF() {
+            if (!currentCompany) {
+                alert('Please load company reports first');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/reports/export/pdf', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        company_name: currentCompany,
+                        months: 6
+                    })
+                });
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${currentCompany}_comparison_report.pdf`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                console.error('Error exporting PDF:', error);
+                alert('Failed to export PDF');
+            }
+        }
+
+        function viewReport(reportId) {
+            alert(`Viewing report: ${reportId}`);
+            // Implement detailed report view
+        }
+
+        function downloadReport(pdfPath) {
+            window.location.href = `/reports/${pdfPath}`;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingMessage').style.display = show ? 'block' : 'none';
+        }
+
+        function showNoData() {
+            document.getElementById('loadingMessage').innerHTML = `
+                <i class="fas fa-inbox"></i>
+                <p>No reports found for "${currentCompany}"</p>
+            `;
+            document.getElementById('loadingMessage').style.display = 'block';
+        }
+
+        function showSections(show) {
+            document.getElementById('statsGrid').style.display = show ? 'grid' : 'none';
+            document.getElementById('chartContainer').style.display = show ? 'block' : 'none';
+            document.getElementById('exportSection').style.display = show ? 'block' : 'none';
+            document.getElementById('reportHistory').style.display = show ? 'block' : 'none';
+        }
+
+        function clearData() {
+            document.getElementById('companySearch').value = '';
+            currentCompany = '';
+            comparisonData = null;
+            showSections(false);
+            if (emissionChart) {
+                emissionChart.destroy();
+                emissionChart = null;
+            }
+            document.getElementById('loadingMessage').innerHTML = `
+                <i class="fas fa-search"></i>
+                <p>Enter a company name to view reports and analytics</p>
+            `;
+            document.getElementById('loadingMessage').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+

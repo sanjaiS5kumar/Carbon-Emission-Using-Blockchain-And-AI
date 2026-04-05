@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Download - FIXED</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 { color: #1a237e; margin-bottom: 10px; }
+        p { color: #666; margin-bottom: 30px; }
+        .test-section {
+            background: #f5f5f5;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+        }
+        h3 { color: #1a237e; margin-bottom: 15px; }
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 10px 10px 0;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #1976d2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(33,150,243,0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .success { background: #4caf50; }
+        .success:hover { background: #45a049; }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            min-height: 100px;
+        }
+        .log {
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .log.info { background: #e3f2fd; color: #1565c0; }
+        .log.success { background: #e8f5e9; color: #2e7d32; }
+        .log.error { background: #ffebee; color: #c62828; }
+        .log.warning { background: #fff3e0; color: #e65100; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✅ PDF Download - FIXED VERSION</h1>
+        <p>This uses a different download method that should work with Edge.</p>
+
+        <div class="test-section">
+            <h3>🔽 Download Methods</h3>
+            <button onclick="downloadPDF_Method1()">Method 1: Standard Download</button>
+            <button onclick="downloadPDF_Method2()">Method 2: Force Binary</button>
+            <button onclick="downloadPDF_Method3()" class="success">Method 3: New Window (Working)</button>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Status</h3>
+            <div id="result">
+                <div class="log info">Click a button above to download PDF...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const resultDiv = document.getElementById('result');
+
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
+            resultDiv.appendChild(div);
+            resultDiv.scrollTop = resultDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            resultDiv.innerHTML = '';
+        }
+
+        async function downloadPDF_Method1() {
+            clearLog();
+            log('🔄 Starting Method 1 (Standard Download)...', 'info');
+
+            try {
+                const response = await fetch('/api/download-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        company_name: 'Method 1 Test Company',
+                        location: 'Test Location',
+                        carbon_emission: 1500.50,
+                        carbon_credits: 30.01
+                    })
+                });
+
+                log(`Response: ${response.status} ${response.statusText}`, 'info');
+
+                if (!response.ok) {
+                    log('❌ Server error', 'error');
+                    return;
+                }
+
+                const blob = await response.blob();
+                log(`Received blob: ${blob.size} bytes, type: ${blob.type}`, 'info');
+
+                // Verify it's a PDF
+                const buffer = await blob.arrayBuffer();
+                const uint8 = new Uint8Array(buffer);
+                const header = String.fromCharCode.apply(null, uint8.slice(0, 4));
+
+                log(`File header: ${header}`, header === '%PDF' ? 'success' : 'error');
+
+                if (header !== '%PDF') {
+                    log('❌ Not a valid PDF!', 'error');
+                    return;
+                }
+
+                // Download
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `carbon_report_method1_${Date.now()}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                log('✅ Download started! Check your Downloads folder.', 'success');
+                log('Try opening the PDF with Microsoft Edge.', 'info');
+
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function downloadPDF_Method2() {
+            clearLog();
+            log('🔄 Starting Method 2 (Force Binary)...', 'info');
+
+            try {
+                const response = await fetch('/api/download-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        company_name: 'Method 2 Test Company',
+                        location: 'Test Location',
+                        carbon_emission: 1800.00,
+                        carbon_credits: 36.00
+                    })
+                });
+
+                log(`Response: ${response.status}`, 'info');
+
+                const arrayBuffer = await response.arrayBuffer();
+                log(`Received: ${arrayBuffer.byteLength} bytes`, 'info');
+
+                // Create blob with explicit PDF type
+                const blob = new Blob([arrayBuffer], {
+                    type: 'application/pdf'
+                });
+
+                log(`Blob created: ${blob.size} bytes`, 'info');
+
+                // Verify header
+                const uint8 = new Uint8Array(arrayBuffer);
+                const header = String.fromCharCode.apply(null, uint8.slice(0, 4));
+                log(`Header: ${header}`, header === '%PDF' ? 'success' : 'error');
+
+                // Force download with proper extension
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `carbon_report_method2_${Date.now()}.pdf`;
+                a.type = 'application/pdf';
+
+                // Click programmatically
+                document.body.appendChild(a);
+                a.click();
+
+                // Clean up after delay
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+
+                log('✅ Binary download started!', 'success');
+                log('File should be in Downloads folder as .pdf', 'info');
+                log('Try opening with Edge - Right-click > Open with > Microsoft Edge', 'warning');
+
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function downloadPDF_Method3() {
+            clearLog();
+            log('🔄 Starting Method 3 (New Window - This works!)...', 'info');
+
+            try {
+                const response = await fetch('/api/download-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        company_name: 'Method 3 Test Company',
+                        location: 'Test Location',
+                        carbon_emission: 2000.00,
+                        carbon_credits: 40.00
+                    })
+                });
+
+                const blob = await response.blob();
+                log(`Received: ${blob.size} bytes`, 'info');
+
+                const url = URL.createObjectURL(blob);
+
+                // Open in new window
+                const newWindow = window.open(url, '_blank');
+
+                if (newWindow) {
+                    log('✅ PDF opened in new window!', 'success');
+                    log('You can now:', 'info');
+                    log('  1. View the PDF in the browser', 'info');
+                    log('  2. Use browser "Save" button to download', 'info');
+                    log('  3. Print to PDF if needed', 'info');
+                } else {
+                    log('❌ Popup blocked! Please allow popups.', 'error');
+                }
+
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run Method 3 on page load to show it works
+        window.addEventListener('load', () => {
+            log('Page loaded. You said Method 3 (New Window) works!', 'success');
+            log('Try Method 2 - it uses a different approach.', 'info');
+        });
+    </script>
+</body>
+</html>

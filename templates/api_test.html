@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Page</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        #output {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .success {
+            border-left-color: #27ae60;
+            background: #d5f4e6;
+        }
+        .error {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 API Test Page</h1>
+        <p>Use this page to test the prediction API endpoint directly.</p>
+
+        <button onclick="testConnection()">1. Test Server Connection</button>
+        <button onclick="testPrediction()">2. Test Prediction API</button>
+        <button onclick="clearOutput()">Clear Output</button>
+
+        <div id="output"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.textContent += `[${timestamp}] ${message}\n`;
+
+            if (type === 'success') {
+                output.className = 'success';
+            } else if (type === 'error') {
+                output.className = 'error';
+            } else {
+                output.className = '';
+            }
+
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').textContent = '';
+            document.getElementById('output').className = '';
+        }
+
+        async function testConnection() {
+            clearOutput();
+            log('Testing server connection...');
+
+            try {
+                const response = await fetch(`${API_URL}/`);
+                const data = await response.json();
+
+                log(`✓ Server is online!`);
+                log(`Response: ${JSON.stringify(data, null, 2)}`);
+                log(`Status: ${response.status}`, 'success');
+            } catch (error) {
+                log(`✗ Connection failed!`, 'error');
+                log(`Error: ${error.message}`, 'error');
+                log(`Make sure server is running on ${API_URL}`, 'error');
+            }
+        }
+
+        async function testPrediction() {
+            clearOutput();
+            log('Testing prediction endpoint...');
+
+            const testData = {
+                carbon_emission: 1500,
+                company_name: "Test Company",
+                activity_type: "Manufacturing",
+                location: "Mumbai",
+                timeframe: 12
+            };
+
+            log(`Request data: ${JSON.stringify(testData, null, 2)}`);
+            log('Sending POST request to /api/predict...');
+
+            try {
+                const response = await fetch(`${API_URL}/api/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                log(`Response status: ${response.status}`);
+                log(`Response OK: ${response.ok}`);
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    log('✓ Prediction successful!', 'success');
+                    log(`Carbon Credits Required: ${data.data.carbon_credits_required}`);
+                    log(`Trend: ${data.data.trend_analysis.trend}`);
+                    log(`Risk Level: ${data.data.risk_assessment}`);
+                    log(`Number of predictions: ${data.data.predictions.length}`);
+                    log(`\nFull response:\n${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    log('✗ Prediction failed!', 'error');
+                    log(`Error: ${data.message || 'Unknown error'}`, 'error');
+                    log(`Full response:\n${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                log('✗ Request failed!', 'error');
+                log(`Error type: ${error.name}`, 'error');
+                log(`Error message: ${error.message}`, 'error');
+                log(`Error stack:\n${error.stack}`, 'error');
+
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    log('\nPossible causes:', 'error');
+                    log('1. Server is not running', 'error');
+                    log('2. CORS is blocking the request', 'error');
+                    log('3. Wrong API URL', 'error');
+                }
+            }
+        }
+
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            log('Page loaded. Click buttons above to test API.');
+        });
+    </script>
+</body>
+</html>
+

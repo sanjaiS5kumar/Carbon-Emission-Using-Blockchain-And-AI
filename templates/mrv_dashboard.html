@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRV Workflow Dashboard - Blue Carbon Registry</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #1a237e;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-tab {
+            background: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #1a237e;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            background: #f0f0f0;
+        }
+
+        .nav-tab.active {
+            background: #1a237e;
+            color: white;
+        }
+
+        .role-selector {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .role-selector select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 300px;
+        }
+
+        .workflow-diagram {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .workflow-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .workflow-step {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            background: #f5f5f5;
+            position: relative;
+        }
+
+        .workflow-step.active {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+        }
+
+        .workflow-step.completed {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+        }
+
+        .workflow-step h3 {
+            color: #1a237e;
+            margin-bottom: 10px;
+        }
+
+        .workflow-step p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .workflow-step i {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #999;
+        }
+
+        .workflow-step.active i {
+            color: #2196f3;
+        }
+
+        .workflow-step.completed i {
+            color: #4caf50;
+        }
+
+        .workflow-arrow {
+            font-size: 24px;
+            color: #999;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a237e;
+            margin-bottom: 10px;
+        }
+
+        .action-panel {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .action-panel h2 {
+            color: #1a237e;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #2196f3;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1976d2;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #388e3c;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        .records-table {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .records-table h2 {
+            color: #1a237e;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1a237e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-verified {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-approved {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status-rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-buttons button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .modal-header h2 {
+            color: #1a237e;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: #d32f2f;
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+            width: 180px;
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            color: #333;
+            flex: 1;
+        }
+
+        .workflow-timeline {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .workflow-timeline h3 {
+            margin-top: 0;
+            color: #1a237e;
+        }
+
+        .timeline-item {
+            padding: 10px 0;
+            border-left: 3px solid #1a237e;
+            padding-left: 15px;
+            margin-left: 10px;
+            position: relative;
+        }
+
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #1a237e;
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .timeline-action {
+            font-weight: 600;
+            color: #1a237e;
+            margin-top: 5px;
+        }
+
+        .role-hint {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .role-hint strong {
+            color: #856404;
+        }
+
+        .role-hint p {
+            margin: 5px 0;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-tasks"></i> MRV Workflow Dashboard</h1>
+            <p>Monitor → Report → Verify emissions with role-based workflow</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <a href="/" class="nav-tab"><i class="fas fa-home"></i> Home</a>
+            <a href="/blockchain-records" class="nav-tab"><i class="fas fa-cubes"></i> Blockchain</a>
+            <a href="/mrv-dashboard" class="nav-tab active"><i class="fas fa-tasks"></i> MRV Workflow</a>
+            <a href="/reports-dashboard" class="nav-tab"><i class="fas fa-chart-bar"></i> Reports</a>
+        </div>
+
+        <!-- Role Selector -->
+        <div class="role-selector">
+            <label><strong>Select Your Role:</strong></label>
+            <select id="roleSelect" onchange="changeRole()">
+                <option value="company">Company / User (Submit Data)</option>
+                <option value="auditor">Auditor / Verifier (Verify Submissions)</option>
+                <option value="admin">Admin / Regulator (Approve & Issue Credits)</option>
+            </select>
+        </div>
+
+        <!-- Workflow Diagram -->
+        <div class="workflow-diagram">
+            <h2 style="text-align: center; color: #1a237e; margin-bottom: 30px;">MRV Workflow Process</h2>
+            <div class="workflow-steps">
+                <div class="workflow-step">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>1. Monitor</h3>
+                    <p>Collect emission data</p>
+                </div>
+                <div class="workflow-arrow">→</div>
+                <div class="workflow-step">
+                    <i class="fas fa-file-upload"></i>
+                    <h3>2. Report</h3>
+                    <p>Submit for review</p>
+                </div>
+                <div class="workflow-arrow">→</div>
+                <div class="workflow-step">
+                    <i class="fas fa-user-check"></i>
+                    <h3>3. Verify</h3>
+                    <p>Auditor validates</p>
+                </div>
+                <div class="workflow-arrow">→</div>
+                <div class="workflow-step">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>4. Approve</h3>
+                    <p>Admin issues credits</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Action Panel -->
+        <div class="action-panel" id="actionPanel"></div>
+
+        <!-- Records Table -->
+        <div class="records-table">
+            <h2 id="tableTitle">MRV Records</h2>
+            <div id="tableContent"></div>
+        </div>
+
+        <!-- Role Hints -->
+        <div class="role-hint" id="roleHint" style="display: none;">
+            <strong>💡 Role Guide:</strong>
+            <p id="roleHintText"></p>
+        </div>
+    </div>
+
+    <!-- Modal for Viewing Details -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-alt"></i> Submission Details</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'company';
+        let mrvRecords = [];
+        let userLoggedInRole = null; // Store the actual logged-in role
+        let allowedRole = null; // Store the allowed MRV role
+
+        // Get logged-in user info and determine their allowed role
+        function getUserRole() {
+            const userInfo = JSON.parse(localStorage.getItem('user_info') || '{}');
+            const userRole = userInfo.role; // USER, AUDITOR, or ADMIN
+
+            // Map authentication roles to MRV roles
+            const roleMapping = {
+                'USER': 'company',
+                'AUDITOR': 'auditor',
+                'ADMIN': 'admin'
+            };
+
+            return {
+                authRole: userRole,
+                mrvRole: roleMapping[userRole] || 'company'
+            };
+        }
+
+        // Check if user is authenticated and restrict role access
+        function checkAuthentication() {
+            const token = localStorage.getItem('auth_token');
+            if (!token) {
+                alert('Please login to access MRV Workflow');
+                window.location.href = '/role-selection';
+                return false;
+            }
+
+            const roles = getUserRole();
+            userLoggedInRole = roles.authRole;
+            allowedRole = roles.mrvRole;
+
+            console.log('Auth Role:', userLoggedInRole, 'MRV Role:', allowedRole); // Debug log
+
+            // IMPORTANT: Set currentRole BEFORE any UI updates
+            currentRole = allowedRole;
+
+            // Set the role selector to user's role and disable it
+            const roleSelect = document.getElementById('roleSelect');
+            if (roleSelect) {
+                roleSelect.value = allowedRole;
+                roleSelect.disabled = true;
+
+                // Add visual indication that role is locked
+                roleSelect.style.backgroundColor = '#f0f0f0';
+                roleSelect.style.cursor = 'not-allowed';
+            }
+
+            // Add a note explaining the restriction
+            const roleSelector = document.querySelector('.role-selector');
+            if (roleSelector) {
+                const existingNote = roleSelector.querySelector('.role-restriction-note');
+                if (!existingNote) {
+                    const note = document.createElement('p');
+                    note.className = 'role-restriction-note';
+                    note.style.marginTop = '10px';
+                    note.style.color = '#666';
+                    note.style.fontSize = '14px';
+                    note.innerHTML = `<i class="fas fa-lock"></i> Your role is locked based on your login credentials (${userLoggedInRole})`;
+                    roleSelector.appendChild(note);
+                }
+            }
+
+            return true;
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check authentication first
+            if (!checkAuthentication()) {
+                return;
+            }
+
+            // Check for role parameter in URL (but verify it matches user's role)
+            const urlParams = new URLSearchParams(window.location.search);
+            const roleParam = urlParams.get('role');
+
+            if (roleParam && roleParam !== allowedRole) {
+                // User is trying to access a different role
+                showAccessDeniedMessage(roleParam);
+                return;
+            }
+
+            changeRole();
+            loadMRVRecords();
+        });
+
+        function showAccessDeniedMessage(attemptedRole) {
+            const roleNames = {
+                'company': 'Company/User',
+                'auditor': 'Auditor/Verifier',
+                'admin': 'Admin/Regulator'
+            };
+
+            const attemptedRoleName = roleNames[attemptedRole] || attemptedRole;
+            const allowedRoleName = roleNames[allowedRole] || allowedRole;
+
+            // Create overlay
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+            `;
+
+            // Create message box
+            const messageBox = document.createElement('div');
+            messageBox.style.cssText = `
+                background: white;
+                padding: 40px;
+                border-radius: 12px;
+                max-width: 500px;
+                text-align: center;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            `;
+
+            messageBox.innerHTML = `
+                <div style="font-size: 60px; color: #f44336; margin-bottom: 20px;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2 style="color: #1a237e; margin-bottom: 15px;">Access Denied</h2>
+                <p style="color: #666; margin-bottom: 10px; font-size: 16px;">
+                    You cannot access the <strong>${attemptedRoleName}</strong> role.
+                </p>
+                <p style="color: #666; margin-bottom: 25px; font-size: 14px;">
+                    You are logged in as <strong>${userLoggedInRole}</strong> and can only access the <strong>${allowedRoleName}</strong> role.
+                </p>
+                <button onclick="window.location.href='/mrv-dashboard'"
+                    style="background: #2196f3; color: white; border: none; padding: 12px 30px;
+                    border-radius: 6px; font-size: 16px; cursor: pointer; margin-right: 10px;">
+                    Go to My Role
+                </button>
+                <button onclick="window.history.back()"
+                    style="background: #666; color: white; border: none; padding: 12px 30px;
+                    border-radius: 6px; font-size: 16px; cursor: pointer;">
+                    Go Back
+                </button>
+            `;
+
+            overlay.appendChild(messageBox);
+            document.body.appendChild(overlay);
+        }
+
+        function changeRole() {
+            // Always use the allowedRole, ignore dropdown if somehow changed
+            currentRole = allowedRole;
+
+            const roleSelect = document.getElementById('roleSelect');
+            if (roleSelect) {
+                const selectedRole = roleSelect.value;
+
+                // Prevent role switching if user tries to change dropdown
+                if (selectedRole !== allowedRole) {
+                    alert(`Access Denied!\n\nYou cannot switch to ${selectedRole.toUpperCase()} role.\nYou are logged in as ${userLoggedInRole} and can only access ${allowedRole.toUpperCase()} role.`);
+                    roleSelect.value = allowedRole;
+                    return;
+                }
+            }
+
+            console.log('Current Role set to:', currentRole); // Debug log
+            updateUI();
+        }
+
+        function updateUI() {
+            updateStats();
+            updateActionPanel();
+            loadMRVRecords();
+        }
+
+        async function updateStats() {
+            try {
+                const response = await fetch('/api/mrv/dashboard');
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    const stats = data.stats;
+                    let statsHTML = '';
+
+                    if (currentRole === 'company') {
+                        statsHTML = `
+                            <div class="stat-card">
+                                <h3>My Submissions</h3>
+                                <div class="value">${stats.pending_submissions || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Verified</h3>
+                                <div class="value">${stats.verified || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Approved</h3>
+                                <div class="value">${stats.approved || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Total Credits</h3>
+                                <div class="value">${stats.total_credits || 0}</div>
+                            </div>
+                        `;
+                    } else if (currentRole === 'auditor') {
+                        statsHTML = `
+                            <div class="stat-card">
+                                <h3>Pending Review</h3>
+                                <div class="value">${stats.pending_verification || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Verified Today</h3>
+                                <div class="value">${stats.verified_today || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Total Verified</h3>
+                                <div class="value">${stats.total_verified || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Rejected</h3>
+                                <div class="value">${stats.rejected || 0}</div>
+                            </div>
+                        `;
+                    } else { // admin
+                        statsHTML = `
+                            <div class="stat-card">
+                                <h3>Pending Approval</h3>
+                                <div class="value">${stats.pending_approval || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Total Approved</h3>
+                                <div class="value">${stats.total_approved || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Total Companies</h3>
+                                <div class="value">${stats.total_companies || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Credits Issued</h3>
+                                <div class="value">${stats.total_credits_issued || 0}</div>
+                            </div>
+                        `;
+                    }
+
+                    document.getElementById('statsGrid').innerHTML = statsHTML;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function updateActionPanel() {
+            const panel = document.getElementById('actionPanel');
+            const roleHint = document.getElementById('roleHint');
+            const roleHintText = document.getElementById('roleHintText');
+            let html = '';
+            let hintText = '';
+
+            if (currentRole === 'company') {
+                html = `
+                    <h2><i class="fas fa-file-upload"></i> Submit Emission Data</h2>
+                    <form id="submitForm" onsubmit="submitData(event)">
+                        <div class="form-group">
+                            <label>Company Name</label>
+                            <input type="text" id="companyName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Carbon Emission (kg CO₂)</label>
+                            <input type="number" id="emission" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Activity Type</label>
+                            <select id="activityType">
+                                <option value="Manufacturing">Manufacturing</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="Energy">Energy Production</option>
+                                <option value="Agriculture">Agriculture</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="location" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Supporting Data / Notes</label>
+                            <textarea id="supportingData"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Submit for Verification
+                        </button>
+                    </form>
+                `;
+                hintText = `As a Company, you can submit emission data for verification. Fill the form above and click "Submit for Verification". You can view your submissions in the table below.`;
+            } else if (currentRole === 'auditor') {
+                html = `
+                    <h2><i class="fas fa-user-check"></i> Verify Submissions</h2>
+                    <p>Review pending submissions below and verify or reject them.</p>
+                    <p><strong>How to verify:</strong></p>
+                    <ol>
+                        <li>Review the submission details by clicking "View"</li>
+                        <li>Check the emission calculations and supporting data</li>
+                        <li>Click "Verify" if accurate, or "Reject" if issues found</li>
+                        <li>Enter your name and verification notes</li>
+                    </ol>
+                `;
+                hintText = `As an Auditor, you review and verify submitted emissions. Look for records with "SUBMITTED" or "PENDING_VERIFICATION" status in the table below. Click "Verify" to approve or "Reject" if there are issues.`;
+            } else { // admin
+                html = `
+                    <h2><i class="fas fa-check-circle"></i> Approve Verified Emissions</h2>
+                    <p>Review verified submissions and approve to issue carbon credits.</p>
+                    <p><strong>How to approve:</strong></p>
+                    <ol>
+                        <li>Review verified submissions in the table below</li>
+                        <li>Check auditor verification notes</li>
+                        <li>Click "Approve" to issue carbon credits</li>
+                        <li>Enter your name and the number of credits to issue</li>
+                    </ol>
+                    <p><strong>Note:</strong> Credits formula is typically: <code>emission_amount ÷ 50 = credits</code></p>
+                `;
+                hintText = `As an Admin, you give final approval and issue carbon credits. Look for records with "VERIFIED" status. After approval, credits are issued and a blockchain record is created.`;
+            }
+
+            panel.innerHTML = html;
+            roleHintText.textContent = hintText;
+            roleHint.style.display = 'block';
+        }
+
+        async function submitData(event) {
+            event.preventDefault();
+
+            const data = {
+                company_name: document.getElementById('companyName').value,
+                emission_amount: parseFloat(document.getElementById('emission').value),
+                activity_type: document.getElementById('activityType').value,
+                location: document.getElementById('location').value,
+                supporting_data: document.getElementById('supportingData').value
+            };
+
+            try {
+                const response = await fetch('/api/mrv/submit', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    alert('Emission data submitted successfully! Submission ID: ' + result.submission_id);
+                    document.getElementById('submitForm').reset();
+                    loadMRVRecords();
+                    updateStats();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error submitting data:', error);
+                alert('Failed to submit data');
+            }
+        }
+
+        async function loadMRVRecords() {
+            try {
+                const response = await fetch('/api/mrv/records');
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    mrvRecords = data.records;
+                    displayRecords();
+                }
+            } catch (error) {
+                console.error('Error loading records:', error);
+            }
+        }
+
+        function displayRecords() {
+            const container = document.getElementById('tableContent');
+            let filteredRecords = mrvRecords;
+
+            // Filter based on role
+            if (currentRole === 'auditor') {
+                filteredRecords = mrvRecords.filter(r => r.status === 'submitted' || r.status === 'pending_verification' || r.status === 'under_review');
+            } else if (currentRole === 'admin') {
+                filteredRecords = mrvRecords.filter(r => r.status === 'verified' || r.verification_status === 'verified');
+            }
+
+            if (filteredRecords.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">No records found</p>';
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Company</th>
+                            <th>Emission (kg CO₂)</th>
+                            <th>Activity</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            filteredRecords.forEach(record => {
+                const recordId = record.record_id || record.submission_id || 'N/A';
+                const statusClass = `status-${(record.status || 'pending').replace('_', '-')}`;
+                const statusText = (record.status || 'pending').replace('_', ' ').toUpperCase();
+
+                html += `
+                    <tr>
+                        <td>${recordId}</td>
+                        <td>${record.company_name}</td>
+                        <td>${(record.emission_amount || 0).toFixed(2)}</td>
+                        <td>${record.activity_type || 'General'}</td>
+                        <td>${record.created_at ? new Date(record.created_at).toLocaleDateString() : 'N/A'}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            ${getActionButtons(record)}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function getActionButtons(record) {
+            let buttons = '';
+            const recordId = record.record_id || record.submission_id;
+
+            if (currentRole === 'auditor' && (record.status === 'submitted' || record.status === 'pending_verification' || record.status === 'under_review')) {
+                buttons = `
+                    <div class="action-buttons">
+                        <button class="btn-primary" onclick="viewDetails('${recordId}')" style="background: #2196f3;">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn-success" onclick="verifyRecord('${recordId}', true)">
+                            <i class="fas fa-check"></i> Verify
+                        </button>
+                        <button class="btn-danger" onclick="verifyRecord('${recordId}', false)">
+                            <i class="fas fa-times"></i> Reject
+                        </button>
+                    </div>
+                `;
+            } else if (currentRole === 'admin' && (record.status === 'verified' || record.verification_status === 'verified')) {
+                buttons = `
+                    <div class="action-buttons">
+                        <button class="btn-primary" onclick="viewDetails('${recordId}')" style="background: #2196f3;">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn-success" onclick="approveRecord('${recordId}')">
+                            <i class="fas fa-check-circle"></i> Approve
+                        </button>
+                    </div>
+                `;
+            } else {
+                buttons = `
+                    <button class="btn-primary" onclick="viewDetails('${recordId}')">
+                        <i class="fas fa-eye"></i> View
+                    </button>
+                `;
+            }
+
+            return buttons;
+        }
+
+        async function verifyRecord(submissionId, approved) {
+            const auditorName = prompt('Enter your name (Auditor):\n\nExample: John Smith');
+            if (!auditorName || auditorName.trim() === '') {
+                alert('Auditor name is required');
+                return;
+            }
+
+            let notes = '';
+            if (!approved) {
+                notes = prompt('Rejection reason:');
+                if (!notes || notes.trim() === '') {
+                    alert('Rejection reason is required');
+                    return;
+                }
+            } else {
+                notes = prompt('Verification notes (optional):') || 'Data verified and approved';
+            }
+
+            try {
+                const response = await fetch('/api/mrv/verify', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        submission_id: submissionId,
+                        record_id: submissionId,  // Send both for compatibility
+                        auditor_name: auditorName.trim(),
+                        verification_result: approved ? 'verified' : 'rejected',
+                        notes: notes.trim()
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    alert(approved ? '✅ Record verified successfully!' : '❌ Record rejected');
+                    loadMRVRecords();
+                    updateStats();
+                } else {
+                    alert('Error: ' + (result.message || 'Failed to verify record'));
+                }
+            } catch (error) {
+                console.error('Error verifying record:', error);
+                alert('Failed to verify record. Please try again.');
+            }
+        }
+
+        async function approveRecord(submissionId) {
+            const adminName = prompt('Enter your name (Admin):\n\nExample: Jane Doe');
+            if (!adminName || adminName.trim() === '') {
+                alert('Admin name is required');
+                return;
+            }
+
+            const creditsInput = prompt('Carbon credits to issue:\n\nFormula: Emission (kg) ÷ 50\nExample: 5000 kg ÷ 50 = 100 credits');
+            if (!creditsInput) return;
+
+            const creditsToIssue = parseFloat(creditsInput);
+            if (isNaN(creditsToIssue) || creditsToIssue < 0) {
+                alert('Please enter a valid positive number for credits');
+                return;
+            }
+
+            const notes = prompt('Approval notes (optional):') || 'Approved and credits issued';
+
+            try {
+                const response = await fetch('/api/mrv/approve', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        submission_id: submissionId,
+                        record_id: submissionId,  // Send both for compatibility
+                        admin_name: adminName.trim(),
+                        credits: creditsToIssue,
+                        notes: notes.trim()
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    alert(`✅ Record approved successfully!\n${creditsToIssue} carbon credits issued.`);
+                    loadMRVRecords();
+                    updateStats();
+                } else {
+                    alert('Error: ' + (result.message || 'Failed to approve record'));
+                }
+            } catch (error) {
+                console.error('Error approving record:', error);
+                alert('Failed to approve record. Please try again.');
+            }
+        }
+
+        function viewDetails(submissionId) {
+            const record = mrvRecords.find(r => r.record_id === submissionId || r.submission_id === submissionId);
+            if (!record) {
+                alert('Record not found');
+                return;
+            }
+
+            // Build modal content
+            let modalHTML = `
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-hashtag"></i> Submission ID:</div>
+                    <div class="detail-value"><strong>${record.record_id || record.submission_id || 'N/A'}</strong></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-building"></i> Company Name:</div>
+                    <div class="detail-value">${record.company_name || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-smog"></i> Carbon Emission:</div>
+                    <div class="detail-value"><strong>${(record.emission_amount || 0).toFixed(2)} kg CO₂</strong></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-industry"></i> Activity Type:</div>
+                    <div class="detail-value">${record.activity_type || 'General'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-map-marker-alt"></i> Location:</div>
+                    <div class="detail-value">${record.location || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-calendar"></i> Monitoring Period:</div>
+                    <div class="detail-value">${record.monitoring_period || 'Monthly'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-info-circle"></i> Status:</div>
+                    <div class="detail-value">
+                        <span class="status-badge status-${(record.status || 'pending').replace('_', '-')}">${(record.status || 'pending').toUpperCase()}</span>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-user"></i> Uploaded By:</div>
+                    <div class="detail-value">${record.uploaded_by || record.company_name || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-clock"></i> Created At:</div>
+                    <div class="detail-value">${record.created_at ? new Date(record.created_at).toLocaleString() : 'N/A'}</div>
+                </div>
+            `;
+
+            // Add supporting data if available
+            if (record.supporting_data) {
+                modalHTML += `
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-file-alt"></i> Supporting Data:</div>
+                        <div class="detail-value">${record.supporting_data}</div>
+                    </div>
+                `;
+            }
+
+            // Add verification info if available
+            if (record.auditor_assigned) {
+                modalHTML += `
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-user-check"></i> Auditor:</div>
+                        <div class="detail-value">${record.auditor_assigned}</div>
+                    </div>
+                `;
+            }
+
+            if (record.auditor_notes) {
+                modalHTML += `
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-clipboard"></i> Auditor Notes:</div>
+                        <div class="detail-value">${record.auditor_notes}</div>
+                    </div>
+                `;
+            }
+
+            // Add credits info if approved
+            if (record.credits_issued && record.credits_issued > 0) {
+                modalHTML += `
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-coins"></i> Credits Issued:</div>
+                        <div class="detail-value"><strong>${record.credits_issued} credits</strong></div>
+                    </div>
+                `;
+            }
+
+            // Add workflow history if available
+            if (record.workflow_history && record.workflow_history.length > 0) {
+                modalHTML += `
+                    <div class="workflow-timeline">
+                        <h3><i class="fas fa-history"></i> Workflow History</h3>
+                `;
+
+                record.workflow_history.forEach(item => {
+                    modalHTML += `
+                        <div class="timeline-item">
+                            <div class="timeline-time">${item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A'}</div>
+                            <div class="timeline-action">${item.action || 'Action'}</div>
+                            <div>By: ${item.actor || 'Unknown'}</div>
+                            ${item.notes ? `<div style="margin-top: 5px; color: #666;">Notes: ${item.notes}</div>` : ''}
+                        </div>
+                    `;
+                });
+
+                modalHTML += '</div>';
+            }
+
+            // Display modal
+            document.getElementById('modalBody').innerHTML = modalHTML;
+            document.getElementById('detailsModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailsModal').classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailsModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
+

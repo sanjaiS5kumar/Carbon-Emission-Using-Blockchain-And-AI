@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Download Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1976d2;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .error { color: #f44336; }
+        .success { color: #4caf50; }
+        .info { color: #2196f3; }
+    </style>
+</head>
+<body>
+    <h1>🧪 PDF Download Test Page</h1>
+    <p>This page tests PDF generation and download functionality.</p>
+
+    <div class="test-section">
+        <h3>Test 1: Generate and Download PDF</h3>
+        <button onclick="testDownload()">🔽 Test Download PDF</button>
+        <button onclick="testDownloadBlob()">🔽 Test Download (Blob Method)</button>
+        <button onclick="testDownloadWindow()">🔽 Test Download (New Window)</button>
+    </div>
+
+    <div class="test-section">
+        <h3>Test 2: Check API Response</h3>
+        <button onclick="checkAPI()">🔍 Check API Response</button>
+        <button onclick="checkHeaders()">🔍 Check Headers</button>
+    </div>
+
+    <div class="test-section">
+        <h3>Test 3: Direct File Access</h3>
+        <button onclick="openDirectFile()">📄 Open Latest PDF Directly</button>
+    </div>
+
+    <div id="result">
+        <p class="info">Click a button above to run a test.</p>
+    </div>
+
+    <script>
+        const resultDiv = document.getElementById('result');
+
+        function log(message, type = 'info') {
+            const p = document.createElement('p');
+            p.className = type;
+            p.textContent = message;
+            resultDiv.appendChild(p);
+        }
+
+        function clearLog() {
+            resultDiv.innerHTML = '';
+        }
+
+        async function testDownload() {
+            clearLog();
+            log('🔄 Starting download test...', 'info');
+
+            const testData = {
+                company_name: 'Browser Test Company',
+                location: 'Test Location',
+                carbon_emission: 1500.50,
+                carbon_credits: 30.01
+            };
+
+            try {
+                log('📤 Sending request to /api/download-report...', 'info');
+
+                const response = await fetch('/api/download-report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                log(`📡 Response status: ${response.status} ${response.statusText}`, 'info');
+                log(`📊 Content-Type: ${response.headers.get('Content-Type')}`, 'info');
+                log(`📏 Content-Length: ${response.headers.get('Content-Length')} bytes`, 'info');
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    log(`❌ Error: ${errorText}`, 'error');
+                    return;
+                }
+
+                // Get the blob
+                const blob = await response.blob();
+                log(`📦 Blob received: ${blob.size} bytes, type: ${blob.type}`, 'info');
+
+                // Check if it's actually a PDF
+                const arrayBuffer = await blob.arrayBuffer();
+                const uint8Array = new Uint8Array(arrayBuffer);
+                const header = String.fromCharCode.apply(null, uint8Array.slice(0, 4));
+                log(`📋 File header: ${header}`, header === '%PDF' ? 'success' : 'error');
+
+                if (header !== '%PDF') {
+                    log('❌ Response is not a PDF!', 'error');
+                    log('First 100 bytes: ' + String.fromCharCode.apply(null, uint8Array.slice(0, 100)), 'error');
+                    return;
+                }
+
+                // Create download link
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'test_report.pdf';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+
+                log('✅ PDF download initiated!', 'success');
+                log('📁 Check your Downloads folder for: test_report.pdf', 'success');
+
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function testDownloadBlob() {
+            clearLog();
+            log('🔄 Testing blob download method...', 'info');
+
+            const testData = {
+                company_name: 'Blob Test Company',
+                location: 'Blob Test Location',
+                carbon_emission: 2000.00,
+                carbon_credits: 40.00
+            };
+
+            try {
+                const response = await fetch('/api/download-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testData)
+                });
+
+                if (!response.ok) {
+                    log(`❌ HTTP ${response.status}: ${response.statusText}`, 'error');
+                    return;
+                }
+
+                const blob = await response.blob();
+                log(`✅ Blob: ${blob.size} bytes`, 'success');
+
+                // Force download
+                const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `blob_test_${Date.now()}.pdf`;
+                link.click();
+                URL.revokeObjectURL(url);
+
+                log('✅ Download started!', 'success');
+
+            } catch (error) {
+                log(`❌ ${error.message}`, 'error');
+            }
+        }
+
+        async function testDownloadWindow() {
+            clearLog();
+            log('🔄 Testing new window method...', 'info');
+
+            const testData = {
+                company_name: 'Window Test Company',
+                location: 'Window Test Location',
+                carbon_emission: 1800.00,
+                carbon_credits: 36.00
+            };
+
+            try {
+                const response = await fetch('/api/download-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testData)
+                });
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+
+                // Open in new window
+                window.open(url, '_blank');
+
+                log('✅ PDF opened in new window!', 'success');
+
+                setTimeout(() => URL.revokeObjectURL(url), 100);
+
+            } catch (error) {
+                log(`❌ ${error.message}`, 'error');
+            }
+        }
+
+        async function checkAPI() {
+            clearLog();
+            log('🔍 Checking API response...', 'info');
+
+            const testData = {
+                company_name: 'API Check Company',
+                location: 'API Check Location',
+                carbon_emission: 1600.00,
+                carbon_credits: 32.00
+            };
+
+            try {
+                const response = await fetch('/api/download-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testData)
+                });
+
+                log(`Status: ${response.status}`, 'info');
+                log(`Status Text: ${response.statusText}`, 'info');
+                log(`Type: ${response.type}`, 'info');
+                log(`URL: ${response.url}`, 'info');
+
+                log('\nHeaders:', 'info');
+                response.headers.forEach((value, key) => {
+                    log(`  ${key}: ${value}`, 'info');
+                });
+
+                const contentType = response.headers.get('Content-Type');
+                if (contentType === 'application/pdf') {
+                    log('✅ Content-Type is correct!', 'success');
+                } else {
+                    log(`❌ Content-Type is wrong: ${contentType}`, 'error');
+                }
+
+            } catch (error) {
+                log(`❌ ${error.message}`, 'error');
+            }
+        }
+
+        async function checkHeaders() {
+            clearLog();
+            log('🔍 Detailed header check...', 'info');
+
+            try {
+                const response = await fetch('/api/download-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        company_name: 'Header Test',
+                        location: 'Test',
+                        carbon_emission: 1500,
+                        carbon_credits: 30
+                    })
+                });
+
+                const blob = await response.blob();
+                const arrayBuffer = await blob.arrayBuffer();
+                const bytes = new Uint8Array(arrayBuffer);
+
+                log(`Response OK: ${response.ok}`, 'info');
+                log(`Content-Length: ${response.headers.get('Content-Length')}`, 'info');
+                log(`Content-Type: ${response.headers.get('Content-Type')}`, 'info');
+                log(`Content-Disposition: ${response.headers.get('Content-Disposition')}`, 'info');
+                log(`Blob size: ${blob.size}`, 'info');
+                log(`Blob type: ${blob.type}`, 'info');
+                log(`First 10 bytes: ${Array.from(bytes.slice(0, 10)).map(b => b.toString(16).padStart(2, '0')).join(' ')}`, 'info');
+                log(`Header string: ${String.fromCharCode.apply(null, bytes.slice(0, 10))}`, 'info');
+
+            } catch (error) {
+                log(`❌ ${error.message}`, 'error');
+            }
+        }
+
+        function openDirectFile() {
+            clearLog();
+            log('📄 Opening latest PDF directly...', 'info');
+
+            // This won't work due to CORS, but let's try
+            window.open('/reports/Eco_Friendly_Corp_Carbon_Report_20260117_002025.pdf', '_blank');
+
+            log('✅ Attempted to open PDF in new window', 'info');
+            log('If it doesn\'t work, navigate to:', 'info');
+            log('file:///D:/Final_Year/Carbon_Emission/Backend/reports/', 'info');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+date,company,emission,activity_type,location,month,season,activity_level,employees,production_units
+2024-01-21,GreenTech Industries,14071,Manufacturing,Mumbai,1,winter,medium,120,850
+2024-01-28,EcoSolutions Ltd,8479,Transportation,Delhi,1,winter,medium,46,0
+2024-02-04,BlueWave Corp,21588,Manufacturing,Chennai,2,winter,medium,182,1220
+2024-02-11,CleanEnergy Inc,5351,Energy Production,Bangalore,2,winter,medium,78,0
+2024-02-18,SustainCo,10282,Mixed Operations,Pune,2,winter,medium,99,460
+2024-02-25,MarineTech,7043,Coastal Operations,Mumbai,2,winter,medium,70,370
+2024-03-03,CoastalGuard,5790,Maritime,Kochi,3,spring,medium,61,240
+2024-03-10,GreenTech Industries,15264,Manufacturing,Mumbai,3,spring,medium,127,920
+2024-03-17,EcoSolutions Ltd,8467,Transportation,Delhi,3,spring,medium,53,0
+2024-03-24,BlueWave Corp,22249,Manufacturing,Chennai,3,spring,medium,189,1290
+2024-03-31,CleanEnergy Inc,5211,Energy Production,Bangalore,3,spring,medium,85,0
+2024-04-07,SustainCo,11514,Mixed Operations,Pune,4,spring,medium,106,530
+2024-04-14,MarineTech,7782,Coastal Operations,Mumbai,4,spring,medium,77,440
+2024-04-21,CoastalGuard,6074,Maritime,Kochi,4,spring,medium,68,310
+2024-04-28,GreenTech Industries,14716,Manufacturing,Mumbai,4,spring,medium,134,990
+2024-05-05,EcoSolutions Ltd,8377,Transportation,Delhi,5,spring,medium,60,0
+2024-05-12,BlueWave Corp,22052,Manufacturing,Chennai,5,spring,medium,196,1360
+2024-05-19,CleanEnergy Inc,5661,Energy Production,Bangalore,5,spring,medium,92,0
+2024-05-26,SustainCo,11268,Mixed Operations,Pune,5,spring,medium,113,600
+2024-06-02,MarineTech,8808,Coastal Operations,Mumbai,6,summer,medium,84,510
+2024-06-09,CoastalGuard,7553,Maritime,Kochi,6,summer,high,75,380
+2024-06-16,GreenTech Industries,17495,Manufacturing,Mumbai,6,summer,medium,141,1060
+2024-06-23,EcoSolutions Ltd,10114,Transportation,Delhi,6,summer,medium,67,0
+2024-06-30,BlueWave Corp,26491,Manufacturing,Chennai,6,summer,high,203,1430
+2024-07-07,CleanEnergy Inc,6711,Energy Production,Bangalore,7,summer,high,99,0
+2024-07-14,SustainCo,13926,Mixed Operations,Pune,7,summer,high,120,670
+2024-07-21,MarineTech,8992,Coastal Operations,Mumbai,7,summer,medium,91,580
+2024-07-28,CoastalGuard,7707,Maritime,Kochi,7,summer,high,82,450
+2024-08-04,GreenTech Industries,18872,Manufacturing,Mumbai,8,summer,high,148,1130
+2024-08-11,EcoSolutions Ltd,10158,Transportation,Delhi,8,summer,medium,74,0
+2024-08-18,BlueWave Corp,27954,Manufacturing,Chennai,8,summer,high,210,1500
+2024-08-25,CleanEnergy Inc,6714,Energy Production,Bangalore,8,summer,high,106,0
+2024-09-01,SustainCo,11518,Mixed Operations,Pune,9,autumn,medium,127,740
+2024-09-08,MarineTech,8614,Coastal Operations,Mumbai,9,autumn,medium,98,650
+2024-09-15,CoastalGuard,7162,Maritime,Kochi,9,autumn,medium,89,520
+2024-09-22,GreenTech Industries,17137,Manufacturing,Mumbai,9,autumn,medium,155,1200
+2024-09-29,EcoSolutions Ltd,9274,Transportation,Delhi,9,autumn,medium,81,0
+2024-10-06,BlueWave Corp,23593,Manufacturing,Chennai,10,autumn,medium,217,1570
+2024-10-13,CleanEnergy Inc,6284,Energy Production,Bangalore,10,autumn,medium,113,0
+2024-10-20,SustainCo,12316,Mixed Operations,Pune,10,autumn,medium,134,810
+2024-10-27,MarineTech,8161,Coastal Operations,Mumbai,10,autumn,medium,105,720
+2024-11-03,CoastalGuard,7036,Maritime,Kochi,11,autumn,medium,96,590
+2024-11-10,GreenTech Industries,16303,Manufacturing,Mumbai,11,autumn,medium,162,1270
+2024-11-17,EcoSolutions Ltd,10126,Transportation,Delhi,11,autumn,medium,88,0
+2024-11-24,BlueWave Corp,24669,Manufacturing,Chennai,11,autumn,medium,224,1640
+2024-12-01,CleanEnergy Inc,6447,Energy Production,Bangalore,12,winter,medium,120,0
+2024-12-08,SustainCo,12499,Mixed Operations,Pune,12,winter,medium,141,880
+2024-12-15,MarineTech,8737,Coastal Operations,Mumbai,12,winter,medium,112,790
+2024-12-22,CoastalGuard,7270,Maritime,Kochi,12,winter,medium,103,660
+2024-12-29,GreenTech Industries,17021,Manufacturing,Mumbai,12,winter,medium,169,1340
+2025-01-05,EcoSolutions Ltd,10467,Transportation,Delhi,1,winter,high,95,0
+2025-01-12,BlueWave Corp,26690,Manufacturing,Chennai,1,winter,high,231,1710
+2025-01-19,CleanEnergy Inc,6805,Energy Production,Bangalore,1,winter,high,127,0
+2025-01-26,SustainCo,13604,Mixed Operations,Pune,1,winter,high,148,950
+2025-02-02,MarineTech,9044,Coastal Operations,Mumbai,2,winter,high,119,860
+2025-02-09,CoastalGuard,7746,Maritime,Kochi,2,winter,high,110,730
+2025-02-16,GreenTech Industries,17307,Manufacturing,Mumbai,2,winter,medium,176,1410
+2025-02-23,EcoSolutions Ltd,9954,Transportation,Delhi,2,winter,medium,102,0
+2025-03-02,BlueWave Corp,25459,Manufacturing,Chennai,3,spring,medium,238,1780
+2025-03-09,CleanEnergy Inc,6576,Energy Production,Bangalore,3,spring,medium,134,0
+2025-03-16,SustainCo,13286,Mixed Operations,Pune,3,spring,high,155,1020
+2025-03-23,MarineTech,8984,Coastal Operations,Mumbai,3,spring,medium,126,930
+2025-03-30,CoastalGuard,7879,Maritime,Kochi,3,spring,high,117,800
+2025-04-06,GreenTech Industries,18259,Manufacturing,Mumbai,4,spring,high,183,1480
+2025-04-13,EcoSolutions Ltd,10305,Transportation,Delhi,4,spring,high,109,0
+2025-04-20,BlueWave Corp,27485,Manufacturing,Chennai,4,spring,high,245,1850
+2025-04-27,CleanEnergy Inc,6620,Energy Production,Bangalore,4,spring,high,141,0
+2025-05-04,SustainCo,14200,Mixed Operations,Pune,5,spring,high,162,1090
+2025-05-11,MarineTech,9030,Coastal Operations,Mumbai,5,spring,high,133,1000
+2025-05-18,CoastalGuard,8206,Maritime,Kochi,5,spring,high,124,870
+2025-05-25,GreenTech Industries,19517,Manufacturing,Mumbai,5,spring,high,190,1550
+2025-06-01,EcoSolutions Ltd,12134,Transportation,Delhi,6,summer,high,116,0
+2025-06-08,BlueWave Corp,30890,Manufacturing,Chennai,6,summer,high,252,1920
+2025-06-15,CleanEnergy Inc,8410,Energy Production,Bangalore,6,summer,high,148,0
+2025-06-22,SustainCo,16702,Mixed Operations,Pune,6,summer,high,169,1160
+2025-06-29,MarineTech,11452,Coastal Operations,Mumbai,6,summer,high,140,1070
+2025-07-06,CoastalGuard,9540,Maritime,Kochi,7,summer,high,131,940
+2025-07-13,GreenTech Industries,21589,Manufacturing,Mumbai,7,summer,high,197,1620
+2025-07-20,EcoSolutions Ltd,12641,Transportation,Delhi,7,summer,high,123,0
+2025-07-27,BlueWave Corp,32024,Manufacturing,Chennai,7,summer,high,259,1990
+2025-08-03,CleanEnergy Inc,8658,Energy Production,Bangalore,8,summer,high,155,0
+2025-08-10,SustainCo,16973,Mixed Operations,Pune,8,summer,high,176,1230
+2025-08-17,MarineTech,11277,Coastal Operations,Mumbai,8,summer,high,147,1140
+2025-08-24,CoastalGuard,9100,Maritime,Kochi,8,summer,high,138,1010
+2025-08-31,GreenTech Industries,22663,Manufacturing,Mumbai,8,summer,high,204,1690
+2025-09-07,EcoSolutions Ltd,11145,Transportation,Delhi,9,autumn,high,130,0
+2025-09-14,BlueWave Corp,30135,Manufacturing,Chennai,9,autumn,high,266,2060
+2025-09-21,CleanEnergy Inc,7491,Energy Production,Bangalore,9,autumn,high,162,0
+2025-09-28,SustainCo,15403,Mixed Operations,Pune,9,autumn,high,183,1300
+2025-10-05,MarineTech,10116,Coastal Operations,Mumbai,10,autumn,high,154,1210
+2025-10-12,CoastalGuard,8094,Maritime,Kochi,10,autumn,high,145,1080
+2025-10-19,GreenTech Industries,20860,Manufacturing,Mumbai,10,autumn,high,211,1760
+2025-10-26,EcoSolutions Ltd,11915,Transportation,Delhi,10,autumn,high,137,0
+2025-11-02,BlueWave Corp,30340,Manufacturing,Chennai,11,autumn,high,273,2130
+2025-11-09,CleanEnergy Inc,7768,Energy Production,Bangalore,11,autumn,high,169,0
+2025-11-16,SustainCo,15167,Mixed Operations,Pune,11,autumn,high,190,1370
+2025-11-23,MarineTech,10405,Coastal Operations,Mumbai,11,autumn,high,161,1280
+2025-11-30,CoastalGuard,8548,Maritime,Kochi,11,autumn,high,152,1150
+2025-12-07,GreenTech Industries,19908,Manufacturing,Mumbai,12,winter,high,218,1830
+2025-12-14,EcoSolutions Ltd,11415,Transportation,Delhi,12,winter,high,144,0
+2025-12-21,BlueWave Corp,29406,Manufacturing,Chennai,12,winter,high,280,2200
+2025-12-28,CleanEnergy Inc,7843,Energy Production,Bangalore,12,winter,high,176,0
+2026-01-04,SustainCo,15237,Mixed Operations,Pune,1,winter,high,197,1440
+2026-01-11,MarineTech,10628,Coastal Operations,Mumbai,1,winter,high,168,1350
+2026-01-18,CoastalGuard,9165,Maritime,Kochi,1,winter,high,159,1220
